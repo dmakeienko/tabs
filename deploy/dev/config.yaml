@@ -1,0 +1,12 @@
+# Sample configuration for the compose environment. Run from the repository root:
+#   go run ./cmd/tabs -config deploy/dev/config.yaml
+version: 1
+server:
+  listen: 127.0.0.1:8080
+  externalURL: http://localhost:8080
+  dataDir: data
+oidc:
+  issuer: http://localhost:8081/realms/tabs
+  clientID: tabs
+  endSession: true
+adminGroups: [sre]

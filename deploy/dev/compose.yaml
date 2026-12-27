@@ -1,0 +1,20 @@
+# Development only: the passwords here are public.
+name: tabs-dev
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4
+    command: [start-dev, --import-realm]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: admin
+      KC_BOOTSTRAP_ADMIN_PASSWORD: admin
+    ports: ["127.0.0.1:8081:8080"]
+    volumes: ["./keycloak:/opt/keycloak/data/import:ro"]
+  samba:
+    build: ./samba
+    hostname: dc1
+    ports: ["127.0.0.1:1636:636"]
+    volumes: ["./certs:/certs"]
+    healthcheck:
+      test: [CMD, test, -f, /tmp/ready]
+      interval: 2s
+      retries: 90

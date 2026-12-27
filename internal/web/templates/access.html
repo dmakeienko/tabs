@@ -1,0 +1,34 @@
+{{define "access"}}{{template "head" .}}
+<h1>Access</h1>
+<p class="muted">Every entry that matches a label on a link must be satisfied by one of its groups. An empty group list means nobody. <code>*</code> is allowed at the end of a label.</p>
+{{template "groups" .User}}
+<div class="scroll">
+<table>
+  <thead><tr><th>Label</th><th>Groups</th><th>Actions</th></tr></thead>
+  <tbody>
+  {{range .Data.Locked}}
+  <tr><td><span class="label">{{.Label}}</span> <span class="badge">config</span></td><td>{{join .Groups ", "}}</td><td></td></tr>
+  {{end}}
+  {{range .Data.Rows}}
+  <tr>
+    <td><span class="label">{{.Label}}</span></td>
+    <td>{{if .Groups}}{{join .Groups ", "}}{{else}}<span class="muted">nobody</span>{{end}}</td>
+    <td class="actions">
+      <a href="/admin/access?edit={{.ID}}">Edit</a>
+      <form method="post" action="/admin/access/delete"><input type="hidden" name="id" value="{{.ID}}"><button>Delete</button></form>
+    </td>
+  </tr>
+  {{end}}
+  </tbody>
+</table>
+</div>
+{{with .Data.Form}}
+<form class="edit" method="post" action="/admin/access">
+  <h2>{{if .ID}}Edit entry{{else}}Restrict a label{{end}}</h2>
+  <input type="hidden" name="id" value="{{.ID}}">
+  <label>Label <input name="label" value="{{.Label}}" placeholder="env:prod" required></label>
+  <label>Groups, comma separated <input name="groups" value="{{.Groups}}" placeholder="sre, devops"></label>
+  <p><button class="primary">Save</button> {{if .ID}}<a href="/admin/access">Cancel</a>{{end}}</p>
+</form>
+{{end}}
+{{template "foot" .}}{{end}}

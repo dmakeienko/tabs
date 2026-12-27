@@ -1,0 +1,59 @@
+{{define "links"}}{{template "head" .}}
+<h1>Links</h1>
+{{with .Data.Form}}
+<form class="edit" method="post" action="/admin/links">
+  <h2>{{if .ID}}Edit link{{else}}Add link{{end}}</h2>
+  <input type="hidden" name="id" value="{{.ID}}">
+  <label>Name <input name="name" value="{{.Name}}" required></label>
+  <label>URL <input type="url" name="url" value="{{.URL}}" required></label>
+  <label>Description <input name="description" value="{{.Description}}"></label>
+  {{$category := .Category}}
+  <label>Category
+    <select name="category">
+      <option value="">{{if .Discovered}}Set by rules{{else}}None{{end}}</option>
+      {{range $.Data.Categories}}<option value="{{.}}"{{if eq . $category}} selected{{end}}>{{.}}</option>{{end}}
+    </select>
+  </label>
+  {{if not $.Data.Categories}}<p class="muted">Add categories on the <a href="/admin/categories">Categories page</a>.</p>{{end}}
+  <label>Labels, comma separated <input name="labels" value="{{.Labels}}" placeholder="infra, env:prod"></label>
+  {{if .Discovered}}
+  <input type="hidden" name="discovered" value="1">
+  <label class="check"><input type="checkbox" name="hidden" value="1"{{if .Hidden}} checked{{end}}> Hidden</label>
+  {{end}}
+  <p><button class="primary">Save</button> {{if .ID}}<a href="/admin/links">Cancel</a>{{end}}</p>
+</form>
+{{end}}
+<div class="scroll">
+<table>
+  <thead><tr><th>Name</th><th>URL</th><th>Category</th><th>Labels</th><th>Source</th><th>Actions</th></tr></thead>
+  <tbody>
+  {{range .Data.Cards}}
+  <tr>
+    <td>{{if .Name}}{{.Name}}{{else}}<span class="muted">{{.ID}}</span>{{end}}</td>
+    <td>{{.URL}}</td>
+    <td>{{with index $.Data.Icons .Category}}<img class="category-icon" src="{{.}}" alt=""> {{end}}{{.Category}}</td>
+    <td>{{range .Labels}}<span class="label">{{.}}</span>{{end}}</td>
+    <td>
+      {{if .Manual}}<span class="badge">manual</span>{{end}}
+      {{if .Discovered}}<span class="badge">discovered</span>{{end}}
+      {{if .Overridden}}<span class="badge">overridden</span>{{end}}
+      {{if .Orphaned}}<span class="badge">orphaned</span>{{end}}
+      {{if .Hidden}}<span class="badge">hidden</span>{{end}}
+    </td>
+    <td class="actions">
+      {{if not .Orphaned}}
+      <a href="/admin/links?edit={{.ID}}">Edit</a>
+      <form method="post" action="/admin/links/delete" data-confirm="{{if .Manual}}Delete the link {{.Name}}?{{else}}Hide the discovered link {{.Name}}? Discovery will not bring it back.{{end}}"><input type="hidden" name="id" value="{{.ID}}"><button>Delete</button></form>
+      {{end}}
+      {{if or .Overridden .Orphaned}}
+      <form method="post" action="/admin/links/reset"><input type="hidden" name="id" value="{{.ID}}"><button>Reset</button></form>
+      {{end}}
+    </td>
+  </tr>
+  {{else}}
+  <tr><td colspan="6" class="muted">No links yet.</td></tr>
+  {{end}}
+  </tbody>
+</table>
+</div>
+{{template "foot" .}}{{end}}

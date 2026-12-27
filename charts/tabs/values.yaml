@@ -1,0 +1,51 @@
+image:
+  repository: dmakeienko/tabs
+  # Defaults to the chart's appVersion.
+  tag: ""
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+# Written to config.yaml. listen, dataDir and secretsDir are set by the chart.
+config:
+  version: 1
+  server:
+    externalURL: https://tabs.example.com
+  oidc:
+    issuer: https://keycloak.example.com/realms/tabs
+    clientID: tabs
+    # clientSecret: file:oidc-client-secret
+  adminGroups: []
+
+# Name of a Secret. Each key is available to the config as file:<key>.
+existingSecret: ""
+
+persistence:
+  existingClaim: ""
+  size: 1Gi
+  storageClass: ""
+
+service:
+  type: ClusterIP
+  port: 80
+
+ingress:
+  enabled: false
+  className: ""
+  annotations: {}
+  host: tabs.example.com
+  # Tabs needs HTTPS: its cookies are Secure.
+  tlsSecret: ""
+
+serviceAccount:
+  annotations: {}
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 128Mi
+
+nodeSelector: {}
+tolerations: []
+affinity: {}

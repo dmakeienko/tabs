@@ -1,0 +1,76 @@
+{{define "providers"}}{{template "head" .}}
+{{if not .Data.Form.Edit}}
+<h1>Providers</h1>
+{{with .Data.Run}}
+<div class="notice">
+  {{if .Report.Paused}}
+  <p><strong>{{.ID}}: paused.</strong> This run would remove {{len .Report.Removed}} links, more than half. No links were added or removed.</p>
+  {{if .Stale}}<p>The list changed after you confirmed it. Check it and confirm again.</p>{{end}}
+  <form method="post" action="/admin/providers/run">
+    <input type="hidden" name="id" value="{{.ID}}"><input type="hidden" name="confirm" value="{{.Report.Approval}}">
+    <button class="primary">Confirm removal</button>
+  </form>
+  {{else}}
+  <p><strong>{{.ID}}:</strong> {{len .Report.Added}} added, {{len .Report.Changed}} changed, {{len .Report.Removed}} removed.</p>
+  {{end}}
+  {{with .Report.Added}}<p>Added: {{join . ", "}}</p>{{end}}
+  {{with .Report.Changed}}<p>Changed: {{join . ", "}}</p>{{end}}
+  {{with .Report.Removed}}<p>Removed: {{join . ", "}}</p>{{end}}
+</div>
+{{end}}
+<div class="scroll">
+<table>
+  <thead><tr><th>ID</th><th>Address</th><th>Zones</th><th>Status</th><th>Actions</th></tr></thead>
+  <tbody>
+  {{range .Data.Rows}}
+  <tr>
+    <td>{{.ID}} {{if .Locked}}<span class="badge">config</span>{{end}}</td>
+    <td>{{.Address}}</td>
+    <td>{{join .Zones ", "}}</td>
+    <td>
+      {{.Links}} links.
+      {{if .Status.LastRun.IsZero}}Run pending.{{else}}Last run {{.Status.LastRun.Format "2006-01-02 15:04:05 MST"}}.{{end}}
+      {{if .Status.Report.Paused}}<span class="badge">paused</span> {{len .Status.Report.Removed}} removals need confirmation.{{end}}
+      {{with .Status.Error}}<span class="bad">{{.}}</span>{{end}}
+    </td>
+    <td class="actions">
+      <form method="post" action="/admin/providers/run"><input type="hidden" name="id" value="{{.ID}}"><button>Rediscover now</button></form>
+      {{if .Status.Report.Paused}}
+      <form method="post" action="/admin/providers/run"><input type="hidden" name="id" value="{{.ID}}"><input type="hidden" name="confirm" value="{{.Status.Report.Approval}}"><button class="primary">Confirm removal</button></form>
+      {{end}}
+      {{if not .Locked}}
+      <a href="/admin/providers?edit={{.ID}}">Edit</a>
+      <form method="post" action="/admin/providers/delete" data-confirm="Delete the provider {{.ID}}? Its rules, discovered links and saved secret are deleted too."><input type="hidden" name="id" value="{{.ID}}"><button>Delete</button></form>
+      {{end}}
+    </td>
+  </tr>
+  {{else}}
+  <tr><td colspan="5" class="muted">No providers yet.</td></tr>
+  {{end}}
+  </tbody>
+</table>
+</div>
+{{end}}
+{{with .Data.Form}}
+{{if .Edit}}
+<p><a href="/admin/providers">← All providers</a></p>
+<h1>You’re editing the “{{.Edit}}” connection</h1>
+<p class="muted">Nothing changes until you save.</p>
+{{end}}
+<form class="edit" method="post" action="/admin/providers">
+  {{if not .Edit}}<h2>Add Active Directory provider</h2>{{end}}
+  <input type="hidden" name="edit" value="{{.Edit}}">
+  <label>ID <input name="id" value="{{.ID}}" pattern="[a-z0-9][a-z0-9\-]*" required{{if .Edit}} readonly{{end}}></label>
+  <label>Address <input name="address" value="{{.Address}}" placeholder="ldaps://dc1.corp.example.com" required></label>
+  <label>Bind DN <input name="bindDN" value="{{.BindDN}}" placeholder="CN=svc-tabs,OU=Service,DC=corp,DC=example,DC=com" required></label>
+  <label>Password or reference
+    <input type="password" name="password" autocomplete="new-password" placeholder="{{if .Edit}}leave empty to keep{{end}}"{{if not .Edit}} required{{end}}>
+  </label>
+  <p class="notice bad">A password entered here is stored <strong>unencrypted</strong> in the data directory. For production, use a reference: <code>env:TABS_SECRET_NAME</code> or <code>file:name</code>.</p>
+  <label>Zones, comma separated <input name="zones" value="{{.Zones}}" placeholder="corp.example.com" required></label>
+  <label>Interval <input name="interval" value="{{.Interval}}" placeholder="15m"></label>
+  <label>CA certificate (PEM, optional) <textarea name="caCert" rows="6">{{.CACert}}</textarea></label>
+  <p><button class="primary">{{if .Edit}}Save changes{{else}}Save{{end}}</button> {{if .Edit}}<a href="/admin/providers">Cancel</a>{{end}}</p>
+</form>
+{{end}}
+{{template "foot" .}}{{end}}

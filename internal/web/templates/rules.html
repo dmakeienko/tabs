@@ -1,0 +1,69 @@
+{{define "rules"}}{{template "head" .}}
+<h1>Rules</h1>
+<p class="muted">A matching hostname goes live without approval, so the rule is the approval. If several rules match, labels are combined and the first rule sets the URL.</p>
+<div class="scroll">
+<table>
+  <thead><tr><th>Provider</th><th>Category</th><th>Conditions</th><th>URL</th><th>Labels</th><th>Actions</th></tr></thead>
+  <tbody>
+  {{range .Data.Rows}}
+  <tr>
+    <td>{{.Provider}} {{if .Locked}}<span class="badge">config</span>{{end}}</td>
+    <td>{{with index $.Data.Icons .Category}}<img class="category-icon" src="{{.}}" alt=""> {{end}}{{.Category}}</td>
+    <td>{{range .Match}}<div>{{if .Not}}not {{end}}{{.Type}} <code>{{.Value}}</code></div>{{end}}</td>
+    <td><code>{{or .Scheme "https"}}://host{{if .Port}}:{{.Port}}{{end}}{{.Path}}</code></td>
+    <td>
+      {{range .Labels}}<span class="label">{{.}}</span>{{end}}
+      {{if .Unrestricted}}<div class="bad">No restricted label: every signed-in user sees these links.</div>{{end}}
+    </td>
+    <td class="actions">
+      {{if not .Locked}}
+      <a href="/admin/rules?edit={{.ID}}">Edit</a>
+      <form method="post" action="/admin/rules/delete" data-confirm="Delete this rule of {{.Provider}}? Links that only it matches will be removed by discovery."><input type="hidden" name="id" value="{{.ID}}"><button>Delete</button></form>
+      {{end}}
+    </td>
+  </tr>
+  {{else}}
+  <tr><td colspan="6" class="muted">No rules yet.</td></tr>
+  {{end}}
+  </tbody>
+</table>
+</div>
+{{with .Data.Preview}}
+<div class="notice">
+  {{if .Unrestricted}}<p class="bad">This rule assigns no restricted label: every signed-in user will see these links.</p>{{end}}
+  <p>{{len .Links}} hostnames match.</p>
+  <ul>{{range .Links}}<li>{{.Name}} → <code>{{.URL}}</code></li>{{end}}</ul>
+</div>
+{{end}}
+<form class="edit" method="post" action="/admin/rules">
+  <h2>{{if .Data.Form.ID}}Edit rule{{else}}Add rule{{end}}</h2>
+  <input type="hidden" name="id" value="{{.Data.Form.ID}}">
+  <label>Provider
+    <select name="provider" required>
+      {{range .Data.Providers}}<option{{if eq .ID $.Data.Form.Provider}} selected{{end}}>{{.ID}}</option>{{end}}
+    </select>
+  </label>
+  <fieldset>
+    <legend>Conditions on the hostname (all must hold)</legend>
+    {{range .Data.Form.Conditions}}
+    <div class="condition">
+      <select name="op" aria-label="Match or not"><option value="is">matches</option><option value="not"{{if .Not}} selected{{end}}>does not match</option></select>
+      <select name="type" aria-label="Condition type"><option>suffix</option><option{{if eq .Type "prefix"}} selected{{end}}>prefix</option><option{{if eq .Type "contains"}} selected{{end}}>contains</option></select>
+      <input name="value" value="{{.Value}}" aria-label="Value" placeholder=".apps.corp.example.com">
+    </div>
+    {{end}}
+  </fieldset>
+  <label>Category
+    <select name="category">
+      <option value="">None</option>
+      {{range .Data.Categories}}<option value="{{.}}"{{if eq . $.Data.Form.Category}} selected{{end}}>{{.}}</option>{{end}}
+    </select>
+  </label>
+  {{if not .Data.Categories}}<p class="muted">Add categories on the <a href="/admin/categories">Categories page</a>.</p>{{end}}
+  <label>Labels, comma separated <input name="labels" value="{{.Data.Form.Labels}}" placeholder="apps, env:prod"></label>
+  <label>Scheme <select name="scheme"><option>https</option><option{{if eq .Data.Form.Scheme "http"}} selected{{end}}>http</option></select></label>
+  <label>Port (optional) <input type="number" name="port" min="1" max="65535" value="{{.Data.Form.Port}}"></label>
+  <label>Path (optional) <input name="path" value="{{.Data.Form.Path}}" placeholder="/"></label>
+  <p><button class="primary">Save</button> <button name="preview" value="1">Preview</button> {{if .Data.Form.ID}}<a href="/admin/rules">Cancel</a>{{end}}</p>
+</form>
+{{template "foot" .}}{{end}}

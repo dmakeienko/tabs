@@ -1,0 +1,39 @@
+{{define "categories"}}{{template "head" .}}
+<h1>Categories</h1>
+<p class="muted">Categories group links on the homepage. Rules assign them to discovered links, and the Links page to single links. One that is in use cannot be deleted.</p>
+<div class="scroll">
+<table>
+  <thead><tr><th>Name</th><th>Icon</th><th>Rules</th><th>Links</th><th>Actions</th></tr></thead>
+  <tbody>
+  {{range .Data.Rows}}
+  <tr>
+    <td>{{.Name}}</td>
+    <td>{{with index $.Data.Icons .Name}}<img class="category-icon" src="{{.}}" alt="">{{else}}<span class="muted">none</span>{{end}}</td>
+    <td>{{.Rules}}</td>
+    <td>{{.Links}}</td>
+    <td class="actions">
+      <a href="/admin/categories?edit={{.Name}}">Edit</a>
+      {{if not (or .Rules .Links)}}<form method="post" action="/admin/categories/delete"><input type="hidden" name="name" value="{{.Name}}"><button>Delete</button></form>{{end}}
+    </td>
+  </tr>
+  {{else}}
+  <tr><td colspan="5" class="muted">No categories yet.</td></tr>
+  {{end}}
+  </tbody>
+</table>
+</div>
+{{with .Data.Form}}
+<form class="edit" method="post" action="/admin/categories" enctype="multipart/form-data">
+  <h2>{{if .Edit}}Edit category{{else}}Add category{{end}}</h2>
+  {{if .Edit}}<input type="hidden" name="edit" value="1">{{end}}
+  <label>Name <input name="name" value="{{.Name}}" placeholder="Monitoring" required{{if .Edit}} readonly{{end}}></label>
+  {{if .Edit}}{{with index $.Data.Icons .Name}}
+  <p><img class="category-icon" src="{{.}}" alt="Current icon"></p>
+  <label class="check"><input type="checkbox" name="removeIcon" value="1"> Remove icon</label>
+  {{end}}{{end}}
+  <label>Icon address (optional) <input type="url" name="iconURL" value="{{.IconURL}}" placeholder="https://example.com/icon.svg"></label>
+  <label>Or upload a file, up to 64 KB <input type="file" name="iconFile" accept="image/*"></label>
+  <p><button class="primary">Save</button> {{if .Edit}}<a href="/admin/categories">Cancel</a>{{end}}</p>
+</form>
+{{end}}
+{{template "foot" .}}{{end}}
