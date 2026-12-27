@@ -20,7 +20,7 @@ Tabs must be served over HTTPS, because its cookies are `Secure`.
 ```sh
 helm repo add tabs https://dmakeienko.github.io/tabs/
 helm repo update
-helm install tabs tabs/tabs --version 0.1.0 -f values.yaml
+helm install tabs tabs/tabs -f values.yaml
 ```
 
 ```yaml
@@ -45,7 +45,7 @@ ingress:
 ```sh
 docker run -p 8080:8080 \
   -v ./config.yaml:/etc/tabs/config.yaml:ro -v tabs-data:/data \
-  dmakeienko/tabs:0.1.0
+  dmakeienko12/tabs:0.1
 ```
 
 Set `server.dataDir: /data` in `config.yaml`.

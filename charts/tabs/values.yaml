@@ -1,5 +1,5 @@
 image:
-  repository: dmakeienko/tabs
+  repository: dmakeienko12/tabs
   # Defaults to the chart's appVersion.
   tag: ""
   pullPolicy: IfNotPresent

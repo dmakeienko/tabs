@@ -193,7 +193,7 @@ Providers implement one interface: `Records(ctx) ([]Record, error)`. Logs use `s
 
 | Artifact | Location |
 |---|---|
-| Image | Docker Hub, `dmakeienko/tabs` |
+| Image | Docker Hub, `dmakeienko12/tabs` |
 | Helm chart | GitHub releases, indexed on GitHub Pages at `https://dmakeienko.github.io/tabs/` |
 
 **Image:** multi-stage build to distroless static, non-root, read-only root filesystem, amd64 and arm64.
