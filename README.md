@@ -7,7 +7,6 @@ A vendor-independent app homepage: one page listing every endpoint a user or tea
 ## Status of 0.1.0
 
 - **Secrets entered in the UI are stored unencrypted** in `data/secrets.yaml` (file mode `0600`). Anyone who can read the volume or its backups can read them. Use [secret references](#secrets) in production.
-- **Active Directory discovery is beta.** It is tested against Samba, not yet against Windows Server.
 - One replica. A restart causes a short outage and signs everyone out.
 - OIDC is tested with [Keycloak](docs/keycloak.md).
 
