@@ -2,6 +2,19 @@ apiVersion: v1
 entries:
   tabs:
   - apiVersion: v2
+    appVersion: 0.1.2
+    created: "2026-12-27T21:56:49.772002084Z"
+    description: A vendor-independent app homepage
+    digest: 9099d89f9290904e7c8d98f7df140580676617a114150858909047182ef6b419
+    home: https://github.com/dmakeienko/tabs
+    name: tabs
+    sources:
+    - https://github.com/dmakeienko/tabs
+    type: application
+    urls:
+    - https://github.com/dmakeienko/tabs/releases/download/tabs-0.1.2/tabs-0.1.2.tgz
+    version: 0.1.2
+  - apiVersion: v2
     appVersion: 0.1.1
     created: "2026-12-27T21:22:22.055647388Z"
     description: A vendor-independent app homepage
@@ -14,4 +27,4 @@ entries:
     urls:
     - https://github.com/dmakeienko/tabs/releases/download/tabs-0.1.1/tabs-0.1.1.tgz
     version: 0.1.1
-generated: "2026-12-27T21:22:22.055657046Z"
+generated: "2026-12-27T21:56:49.77201104Z"
