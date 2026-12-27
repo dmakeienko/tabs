@@ -3,7 +3,7 @@ name: tabs
 description: A vendor-independent app homepage
 type: application
 version: 0.1.0
-appVersion: "0.1.0"
+appVersion: 0.1.0
 home: https://github.com/dmakeienko/tabs
 sources:
   - https://github.com/dmakeienko/tabs
