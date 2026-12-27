@@ -208,14 +208,16 @@ Providers implement one interface: `Records(ctx) ([]Record, error)`. Logs use `s
 - release-please reads Conventional Commits and maintains a release PR. Merging it creates the semver tag and GitHub release and updates the chart's `version` and `appVersion`.
 - Publishing runs in the same workflow, because tags made with `GITHUB_TOKEN` do not trigger other workflows.
 - The image is pushed as `X.Y.Z`, `X.Y`, `X` and `latest` with SBOM and provenance, then signed with cosign. The `X` tag starts at 1.0.
-- The chart is pushed with the built-in `GITHUB_TOKEN`.
+- The chart is released with the built-in `GITHUB_TOKEN`.
+- release-please uses a GitHub App token, so CI runs on the release PR without approval.
 
 Actions are pinned by commit SHA, and Dependabot covers Go, Actions and Docker.
 
 **Needed from the maintainer before 0.1.0**
 - Repository secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`
 - "Allow GitHub Actions to create and approve pull requests" enabled in repository settings
-- The chart package set to public on GitHub after its first push
+- A `gh-pages` branch served by GitHub Pages
+- A GitHub App for release-please and its two secrets
 - A check of a pre-release build against a real Active Directory domain
 
 ## Build order

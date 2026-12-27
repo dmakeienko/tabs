@@ -168,3 +168,4 @@ Commits follow [Conventional Commits](https://www.conventionalcommits.org). Merg
 - secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN`
 - "Allow GitHub Actions to create and approve pull requests" enabled
 - a `gh-pages` branch served by GitHub Pages, which holds the Helm repository index
+- secrets `RELEASE_APP_CLIENT_ID` and `RELEASE_APP_PRIVATE_KEY` of a GitHub App installed on the repository, with read and write access to contents, issues and pull requests. Without them, CI on the release pull request waits for approval.
