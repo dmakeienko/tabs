@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.1.2](https://github.com/dmakeienko/tabs/compare/v0.1.1...v0.1.2) (2026-12-27)
+
+
+### Features
+
+* fetch and cache link and category icons on the server ([737e21e](https://github.com/dmakeienko/tabs/commit/737e21ec7ba3230a60f1eeb07bdd4458d4dac879375b8429c21fac7e2ff479e3))
+
+
+### Miscellaneous Chores
+
+* release 0.1.2 ([1dcc848](https://github.com/dmakeienko/tabs/commit/1dcc848b4119a86e9f3b515a400726551dee15ed4722ac5154c992479cc8bafc))
+
 ## [0.1.1](https://github.com/dmakeienko/tabs/compare/v0.1.0...v0.1.1) (2026-12-27)
 
 
