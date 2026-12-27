@@ -131,6 +131,10 @@ Admins add categories on the Categories page, each with an optional icon: an ima
 
 **Labels** control [access](#access) and are searchable. They do not group links.
 
+## Icons
+
+A card shows the tool's `/favicon.ico`, or its category icon if there is none. Tabs fetches favicons and category icon addresses itself, waiting at most 2 seconds, and keeps them in memory: for a day, or for an hour if it got no icon. So Tabs needs direct network access to a tool (no HTTP proxy), and must trust its certificate, to show its icon; the same goes for the host of a category icon address. An icon is at most 256 KB, and redirects are followed only to the same address or its HTTPS form. It never fetches from loopback or link-local addresses.
+
 ## Access
 
 - Links with no restricted label are visible to every signed-in user.

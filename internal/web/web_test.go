@@ -323,7 +323,6 @@ func TestCategories(t *testing.T) {
 	a := newApp(t)
 	admin := a.signIn("sre")
 	admin.addCategories("Billing", "Unused")
-	const icon = `src="https://example.com/money.svg"`
 	admin.post("/admin/categories", url.Values{"name": {"Money"}, "iconURL": {"https://example.com/money.svg"}})
 	for _, name := range []string{"", "money", "Money", "other"} {
 		if w := admin.do(http.MethodPost, "/admin/categories", url.Values{"name": {name}}); w.Code != http.StatusUnprocessableEntity {
@@ -341,6 +340,8 @@ func TestCategories(t *testing.T) {
 	admin.post("/admin/providers", url.Values{
 		"id": {"ad"}, "address": {"ldaps://dc.example.com"}, "bindDN": {"cn=x"}, "password": {"p"}, "zones": {"example.com"},
 	})
+	// The page links to the copy that Tabs serves, not to the address.
+	const shown = `src="/category-icons?name=Money&amp;`
 	rule := url.Values{"provider": {"ad"}, "op": {"is"}, "type": {"suffix"}, "value": {".apps.example.com"}, "category": {"Nope"}}
 	link := url.Values{"name": {"Wiki"}, "url": {"https://wiki.example.com"}, "category": {"Nope"}}
 	for path, form := range map[string]url.Values{"/admin/rules": rule, "/admin/links": link} {
@@ -351,7 +352,7 @@ func TestCategories(t *testing.T) {
 	rule.Set("category", "Money")
 	admin.post("/admin/rules", rule)
 	admin.do(http.MethodPost, "/admin/providers/run", url.Values{"id": {"ad"}})
-	if body := admin.page("/"); !strings.Contains(body, icon) || !strings.Contains(body, "<h2>Money</h2>") {
+	if body := admin.page("/"); !strings.Contains(body, shown) || !strings.Contains(body, "<h2>Money</h2>") {
 		t.Errorf("home: %s", body)
 	}
 
@@ -371,11 +372,11 @@ func TestCategories(t *testing.T) {
 
 	// Saving again keeps the icon until it is removed.
 	admin.post("/admin/categories", url.Values{"name": {"Money"}, "edit": {"1"}})
-	if body := admin.page("/admin/categories"); !strings.Contains(body, icon) {
+	if body := admin.page("/admin/categories"); !strings.Contains(body, shown) {
 		t.Errorf("icon lost: %s", body)
 	}
 	admin.post("/admin/categories", url.Values{"name": {"Money"}, "edit": {"1"}, "removeIcon": {"1"}})
-	if body := admin.page("/admin/categories"); strings.Contains(body, icon) {
+	if body := admin.page("/admin/categories"); strings.Contains(body, shown) {
 		t.Errorf("icon not removed: %s", body)
 	}
 

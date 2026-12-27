@@ -24,19 +24,8 @@ var files embed.FS
 
 var templates = template.Must(template.New("").Funcs(template.FuncMap{
 	"join":    strings.Join,
-	"favicon": favicon,
 	"initial": initial,
 }).ParseFS(files, "templates/*.html"))
-
-// favicon is where a tool usually keeps its icon. The browser fetches it, as it
-// can reach tools that this server may not.
-func favicon(link string) string {
-	u, err := url.Parse(link)
-	if err != nil || u.Host == "" || (u.Scheme != "http" && u.Scheme != "https") {
-		return ""
-	}
-	return u.Scheme + "://" + u.Host + "/favicon.ico"
-}
 
 // initial stands in for a tool that has no icon.
 func initial(name string) string {
@@ -52,6 +41,8 @@ type server struct {
 	store  *store.Store
 	engine *discovery.Engine
 	auth   *auth.Auth
+
+	favicons *favicons
 }
 
 type view struct {
@@ -65,7 +56,7 @@ type view struct {
 }
 
 func New(cfg *config.Config, st *store.Store, engine *discovery.Engine, a *auth.Auth) http.Handler {
-	s := &server{config: cfg, store: st, engine: engine, auth: a}
+	s := &server{config: cfg, store: st, engine: engine, auth: a, favicons: newFavicons()}
 	mux := http.NewServeMux()
 
 	mux.Handle("GET /static/", http.FileServerFS(files))
@@ -79,6 +70,8 @@ func New(cfg *config.Config, st *store.Store, engine *discovery.Engine, a *auth.
 		s.render(w, "signedout", view{Title: "Signed out"})
 	})
 	mux.HandleFunc("GET /{$}", a.Require(s.home))
+	mux.HandleFunc("GET /favicons/{id}", a.RequireAsset(s.favicon))
+	mux.HandleFunc("GET /category-icons", a.RequireAsset(s.categoryIcon))
 
 	admin := func(pattern string, h func(http.ResponseWriter, *http.Request, *auth.Session)) {
 		mux.HandleFunc(pattern, a.Require(func(w http.ResponseWriter, r *http.Request, u *auth.Session) {
@@ -119,7 +112,7 @@ func secure(cfg *config.Config, next http.Handler) http.Handler {
 	if u, err := url.Parse(cfg.OIDC.Issuer); err == nil && cfg.OIDC.EndSession {
 		formAction += " " + u.Scheme + "://" + u.Host
 	}
-	csp := "default-src 'self'; img-src 'self' data: http: https:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action " + formAction
+	csp := "default-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action " + formAction
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
 		h.Set("Content-Security-Policy", csp)

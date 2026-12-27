@@ -6,6 +6,7 @@ import (
 	"html/template"
 	"io"
 	"net/http"
+	"net/url"
 	"strings"
 
 	"github.com/dmakeienko/tabs/internal/store"
@@ -46,13 +47,19 @@ func submittedIcon(r *http.Request, address string) (string, error) {
 	return "data:" + kind + ";base64," + base64.StdEncoding.EncodeToString(content), nil
 }
 
-// icons returns the category icons in a form the templates accept as an image source.
+// icons returns the image source of each category icon. An uploaded one is in
+// the data itself; one given as an address is served by categoryIcon.
 func icons(d store.Data) map[string]template.URL {
 	out := map[string]template.URL{}
 	for name, icon := range d.Settings.Categories {
-		if store.CheckIcon(icon) == nil {
-			out[name] = template.URL(icon) //nolint:gosec // checked above, and only used as an img source
+		if store.CheckIcon(icon) != nil {
+			continue
 		}
+		if !strings.HasPrefix(icon, "data:") {
+			// The hash makes browsers drop their copy when the address changes.
+			icon = "/category-icons?" + url.Values{"name": {name}, "v": {store.LinkID(icon)}}.Encode()
+		}
+		out[name] = template.URL(icon) //nolint:gosec // an uploaded image or a local path, only used as an img source
 	}
 	return out
 }
