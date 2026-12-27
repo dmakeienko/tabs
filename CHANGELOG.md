@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/dmakeienko/tabs/compare/v0.1.0...v0.1.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* publish the image to the dmakeienko12 Docker Hub namespace ([09bdd88](https://github.com/dmakeienko/tabs/commit/09bdd88e2fcd177602a53de545b93929b993efe4c34540149920456217f7ff46))
+
 ## 0.1.0 (2026-12-27)
 
 
