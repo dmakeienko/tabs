@@ -223,6 +223,19 @@ func (a *Auth) Require(next func(http.ResponseWriter, *http.Request, *Session)) 
 	}
 }
 
+// RequireAsset is Require for images and the like. It does not redirect, because
+// that would start a sign-in for every asset of an expired session.
+func (a *Auth) RequireAsset(next func(http.ResponseWriter, *http.Request, *Session)) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		s := a.session(r)
+		if s == nil {
+			w.WriteHeader(http.StatusUnauthorized)
+			return
+		}
+		next(w, r, s)
+	}
+}
+
 func (a *Auth) session(r *http.Request) *Session {
 	c, err := r.Cookie(sessionCookie)
 	if err != nil {

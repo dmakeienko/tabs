@@ -7,7 +7,6 @@ A vendor-independent app homepage: one page listing every endpoint a user or tea
 ## Status of 0.1.0
 
 - **Secrets entered in the UI are stored unencrypted** in `data/secrets.yaml` (file mode `0600`). Anyone who can read the volume or its backups can read them. Use [secret references](#secrets) in production.
-- **Active Directory discovery is beta.** It is tested against Samba, not yet against Windows Server.
 - One replica. A restart causes a short outage and signs everyone out.
 - OIDC is tested with [Keycloak](docs/keycloak.md).
 
@@ -130,6 +129,10 @@ A **category** groups links on the homepage. A link has at most one, so it appea
 Admins add categories on the Categories page, each with an optional icon: an image address, or an uploaded file of up to 64 KB. The rule and link forms offer those categories. One that is in use cannot be deleted, and there is no renaming yet. A category named only in `config.yaml` or `manual.yaml` is listed too, so it can be given an icon.
 
 **Labels** control [access](#access) and are searchable. They do not group links.
+
+## Icons
+
+A card shows the tool's `/favicon.ico`, or its category icon if there is none. Tabs fetches favicons and category icon addresses itself, waiting at most 2 seconds, and keeps them in memory: for a day, or for an hour if it got no icon. So Tabs needs direct network access to a tool (no HTTP proxy), and must trust its certificate, to show its icon; the same goes for the host of a category icon address. An icon is at most 256 KB, and redirects are followed only to the same address or its HTTPS form. It never fetches from loopback or link-local addresses.
 
 ## Access
 

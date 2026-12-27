@@ -24,7 +24,7 @@
       {{range .Cards}}
       <li><a class="card" href="{{.URL}}" rel="noopener noreferrer">
         <span class="title">
-          <span class="icon" aria-hidden="true">{{initial .Name}}{{with index $.Data.Icons .Category}}<img src="{{.}}" alt="">{{end}}{{with favicon .URL}}<img src="{{.}}" alt="" loading="lazy">{{end}}</span>
+          <span class="icon" aria-hidden="true">{{initial .Name}}{{with index $.Data.Icons .Category}}<img src="{{.}}" alt="">{{end}}<img src="/favicons/{{.ID}}" alt="" loading="lazy"></span>
           <strong>{{.Name}}</strong>
         </span>
         {{with .Description}}<span>{{.}}</span>{{end}}
