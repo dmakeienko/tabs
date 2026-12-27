@@ -1,0 +1,8 @@
+# Changelog
+
+## 0.1.0 (2026-12-27)
+
+
+### Features
+
+* app homepage with OIDC sign-in, label access and Active Directory discovery ([94c76ca](https://github.com/dmakeienko/tabs/commit/94c76ca24433b837663a0cb82441d6f1b053612b5b8e72329710f8af99134a91))
