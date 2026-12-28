@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.4](https://github.com/dmakeienko/tabs/compare/v0.1.3...v0.1.4) (2026-12-28)
+
+
+### Bug Fixes
+
+* replace the chart's Ingress with a Gateway API HTTPRoute ([cb513dc](https://github.com/dmakeienko/tabs/commit/cb513dcd02cb8c6f4fd26512a9eedd3beec18702e5305ce2af4703ffce3c806e))
+* replace the chart's Ingress with a Gateway API HTTPRoute ([bb784a9](https://github.com/dmakeienko/tabs/commit/bb784a9cb7c0ad7c8ef206cb77589d05db048142467360a45fa7870188ab3ea6))
+
 ## [0.1.3](https://github.com/dmakeienko/tabs/compare/v0.1.2...v0.1.3) (2026-12-28)
 
 
