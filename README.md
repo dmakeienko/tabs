@@ -33,11 +33,16 @@ config:
     clientSecret: file:oidc-client-secret   # optional
   adminGroups: [sre]
 existingSecret: tabs                        # keys become file:<key>
-ingress:
+httpRoute:
   enabled: true
-  host: tabs.example.com
-  tlsSecret: tabs-tls
+  parentRefs:
+    - name: my-gateway
+      namespace: gateway-system
+      sectionName: https                    # the HTTPS listener
+  hostnames: [tabs.example.com]
 ```
+
+The HTTPRoute needs the [Gateway API](https://gateway-api.sigs.k8s.io) CRDs and an existing Gateway, which terminates TLS. A Gateway in another namespace must allow routes from the release's namespace on that listener (`allowedRoutes`).
 
 ### Docker
 

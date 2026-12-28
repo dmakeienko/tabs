@@ -28,13 +28,18 @@ service:
   type: ClusterIP
   port: 80
 
-ingress:
+# Gateway API route. Needs the Gateway API CRDs and an existing Gateway.
+httpRoute:
   enabled: false
-  className: ""
   annotations: {}
-  host: tabs.example.com
-  # Tabs needs HTTPS: its cookies are Secure.
-  tlsSecret: ""
+  # The Gateway to attach to. It terminates TLS: Tabs needs HTTPS, because its
+  # cookies are Secure. Set sectionName to the HTTPS listener.
+  parentRefs: []
+  # - name: my-gateway
+  #   namespace: gateway-system
+  #   sectionName: https
+  hostnames:
+    - tabs.example.com
 
 serviceAccount:
   annotations: {}
