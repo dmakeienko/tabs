@@ -1,7 +1,6 @@
 {{define "access"}}{{template "head" .}}
 <h1>Access</h1>
 <p class="muted">Every entry that matches a label on a link must be satisfied by one of its groups. An empty group list means nobody. <code>*</code> is allowed at the end of a label.</p>
-{{template "groups" .User}}
 <div class="scroll">
 <table>
   <thead><tr><th>Label</th><th>Groups</th><th>Actions</th></tr></thead>

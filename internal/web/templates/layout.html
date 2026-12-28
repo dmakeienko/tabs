@@ -50,8 +50,6 @@
 </body>
 </html>{{end}}
 
-{{define "groups"}}<p class="muted">Your groups: {{if .Groups}}{{join .Groups ", "}}{{else}}none{{end}}</p>{{end}}
-
 {{/* The provider asks for the password. This page says what Tabs is and sends the browser there. */}}
 {{define "signedout"}}{{template "document" .}}
 <main class="signin">
