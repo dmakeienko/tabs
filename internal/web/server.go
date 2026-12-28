@@ -22,10 +22,23 @@ import (
 //go:embed templates static
 var files embed.FS
 
+// Version is the released version, set at build time with
+// -ldflags "-X github.com/dmakeienko/tabs/internal/web.Version=1.2.3".
+var Version = "dev"
+
 var templates = template.Must(template.New("").Funcs(template.FuncMap{
 	"join":    strings.Join,
 	"initial": initial,
+	"version": version,
 }).ParseFS(files, "templates/*.html"))
+
+// version names the build in the footer.
+func version() string {
+	if Version == "dev" {
+		return Version
+	}
+	return "v" + Version
+}
 
 // initial stands in for a tool that has no icon.
 func initial(name string) string {

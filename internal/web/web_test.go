@@ -410,3 +410,18 @@ func TestAccountListsOwnGroups(t *testing.T) {
 		t.Errorf("anonymous: %d", w.Code)
 	}
 }
+
+func TestFooterShowsVersionAndChangelog(t *testing.T) {
+	a := newApp(t)
+	previous := Version
+	t.Cleanup(func() { Version = previous })
+	for set, shown := range map[string]string{"dev": "Tabs dev<", "1.2.3": "Tabs v1.2.3<"} {
+		Version = set
+		page := a.signIn("developers").page("/account")
+		for _, want := range []string{shown, "https://github.com/dmakeienko/tabs/blob/main/CHANGELOG.md"} {
+			if !strings.Contains(page, want) {
+				t.Errorf("version %q: page lacks %q", set, want)
+			}
+		}
+	}
+}
