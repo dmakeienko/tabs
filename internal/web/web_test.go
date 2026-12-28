@@ -333,6 +333,21 @@ func TestAddProvider(t *testing.T) {
 	}
 }
 
+func TestAddLink(t *testing.T) {
+	admin := newApp(t).signIn("sre")
+	const field = `name="url"`
+	if body := admin.page("/admin/links"); !strings.Contains(body, "Add Link") || strings.Contains(body, field) {
+		t.Error("the list must offer the button and no form")
+	}
+	if body := admin.page("/admin/links?add"); !strings.Contains(body, field) {
+		t.Error("the button must open the form")
+	}
+	w := admin.do(http.MethodPost, "/admin/links", url.Values{"name": {"x"}, "url": {"javascript:alert(1)"}})
+	if !strings.Contains(w.Body.String(), field) {
+		t.Error("a failed save must keep the form")
+	}
+}
+
 func TestProviderSecrets(t *testing.T) {
 	var logs bytes.Buffer
 	old := slog.Default()
@@ -421,7 +436,7 @@ func TestCategories(t *testing.T) {
 	}
 
 	// The other forms only offer the categories, and take no other ones.
-	for _, path := range []string{"/admin/rules", "/admin/links"} {
+	for _, path := range []string{"/admin/rules", "/admin/links?add"} {
 		body := admin.page(path)
 		if !strings.Contains(body, `<option value="Money">`) || strings.Contains(body, "iconFile") {
 			t.Errorf("%s: %s", path, body)

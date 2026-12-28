@@ -1,8 +1,9 @@
 {{define "links"}}{{template "head" .}}
-<h1>Links</h1>
+{{if .Data.Form.Open}}
 {{with .Data.Form}}
+<p><a href="/admin/links">← All links</a></p>
+<h1>{{if .ID}}Edit link{{else}}Add link{{end}}</h1>
 <form class="edit" method="post" action="/admin/links">
-  <h2>{{if .ID}}Edit link{{else}}Add link{{end}}</h2>
   <input type="hidden" name="id" value="{{.ID}}">
   <label>Name <input name="name" value="{{.Name}}" required></label>
   <label>URL <input type="url" name="url" value="{{.URL}}" required></label>
@@ -20,9 +21,14 @@
   <input type="hidden" name="discovered" value="1">
   <label class="check"><input type="checkbox" name="hidden" value="1"{{if .Hidden}} checked{{end}}> Hidden</label>
   {{end}}
-  <p><button class="primary">Save</button> {{if .ID}}<a href="/admin/links">Cancel</a>{{end}}</p>
+  <p><button class="primary">Save</button> <a href="/admin/links">Cancel</a></p>
 </form>
 {{end}}
+{{else}}
+<div class="heading">
+  <h1>Links</h1>
+  <a class="primary" href="/admin/links?add">Add Link</a>
+</div>
 <div class="scroll">
 <table>
   <thead><tr><th>Name</th><th>URL</th><th>Category</th><th>Labels</th><th>Source</th><th>Actions</th></tr></thead>
@@ -56,4 +62,5 @@
   </tbody>
 </table>
 </div>
+{{end}}
 {{template "foot" .}}{{end}}

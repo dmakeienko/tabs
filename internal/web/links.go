@@ -16,13 +16,15 @@ type linkForm struct {
 	ID, Name, Description, URL, Labels string
 	Category                           string
 	Discovered, Hidden                 bool
+	// Open shows the page with the form in place of the list.
+	Open bool
 }
 
 func (s *server) links(w http.ResponseWriter, r *http.Request, u *auth.Session) {
-	var form linkForm
+	form := linkForm{Open: r.URL.Query().Has("add")}
 	if id := r.URL.Query().Get("edit"); id != "" {
 		if c, ok := card(s.store.Snapshot(), id); ok && !c.Orphaned {
-			form = linkForm{ID: c.ID, Name: c.Name, Description: c.Description, URL: c.URL,
+			form = linkForm{Open: true, ID: c.ID, Name: c.Name, Description: c.Description, URL: c.URL,
 				Labels: strings.Join(c.Labels, ", "), Discovered: c.Discovered, Hidden: c.Hidden, Category: c.Category}
 		}
 	}
@@ -41,6 +43,7 @@ func (s *server) linksPage(w http.ResponseWriter, u *auth.Session, form linkForm
 
 func (s *server) saveLink(w http.ResponseWriter, r *http.Request, u *auth.Session) {
 	form := linkForm{
+		Open:        true,
 		ID:          r.PostFormValue("id"),
 		Name:        strings.TrimSpace(r.PostFormValue("name")),
 		Description: strings.TrimSpace(r.PostFormValue("description")),
