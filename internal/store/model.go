@@ -41,7 +41,12 @@ type Settings struct {
 	Access    []config.Access   `yaml:"access"`
 	// Categories maps a category to its icon: an address, a data URI or nothing.
 	Categories map[string]string `yaml:"categories,omitempty"`
+	// Background is nothing, one of BackgroundPresets or an uploaded image as a data URI.
+	Background string `yaml:"background,omitempty"`
 }
+
+// BackgroundPresets are the built-in page backgrounds, painted by style.css.
+var BackgroundPresets = []string{"dots", "grid", "blue", "violet", "emerald"}
 
 type Secrets struct {
 	Version int               `yaml:"version"`

@@ -8,6 +8,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 
@@ -193,6 +194,9 @@ func (d Data) validate() error {
 		if err := CheckIcon(icon); err != nil {
 			return fmt.Errorf("category %q: %w", name, err)
 		}
+	}
+	if b := d.Settings.Background; b != "" && !slices.Contains(BackgroundPresets, b) && !strings.HasPrefix(b, "data:image/") {
+		return fmt.Errorf("unknown background %q", b)
 	}
 	ids := map[string]bool{}
 	for _, l := range d.Manual.Links {

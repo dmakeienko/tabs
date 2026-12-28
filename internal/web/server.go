@@ -65,6 +65,7 @@ type view struct {
 	Error       string
 	FileError   string
 	SlashGroups bool
+	Background  background
 	Data        any
 }
 
@@ -79,6 +80,8 @@ func New(cfg *config.Config, st *store.Store, engine *discovery.Engine, a *auth.
 	mux.HandleFunc("GET /login", a.Login)
 	mux.HandleFunc("GET /auth/callback", a.Callback)
 	mux.HandleFunc("POST /logout", a.Logout)
+	// Public, because the sign-in page shows it too.
+	mux.HandleFunc("GET /background", s.backgroundImage)
 	mux.HandleFunc("GET /signed-out", func(w http.ResponseWriter, _ *http.Request) {
 		s.render(w, "signedout", view{Title: "Signed out"})
 	})
@@ -117,6 +120,8 @@ func New(cfg *config.Config, st *store.Store, engine *discovery.Engine, a *auth.
 	admin("GET /admin/access", s.access)
 	admin("POST /admin/access", s.saveAccess)
 	admin("POST /admin/access/delete", s.deleteAccess)
+	admin("GET /admin/appearance", s.appearance)
+	admin("POST /admin/appearance", s.saveBackground)
 
 	return secure(cfg, http.MaxBytesHandler(http.NewCrossOriginProtection().Handler(mux), 1<<20))
 }
@@ -141,6 +146,7 @@ func secure(cfg *config.Config, next http.Handler) http.Handler {
 }
 
 func (s *server) render(w http.ResponseWriter, page string, v view) {
+	v.Background = backgroundOf(s.store.Snapshot())
 	if v.User != nil {
 		if notice := v.User.Flash.Swap(nil); notice != nil {
 			v.Notice = *notice

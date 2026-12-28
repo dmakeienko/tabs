@@ -11,7 +11,7 @@
 <script src="/static/theme.js"></script>
 <script src="/static/htmx.min.js" defer></script>
 </head>
-<body>{{end}}
+<body{{with .Background.Preset}} data-background="{{.}}"{{end}}>{{with .Background.Image}}<img class="wallpaper" src="{{.}}" alt="">{{end}}{{end}}
 
 {{define "themeswitch"}}<button type="button" class="theme" aria-label="Switch between light and dark theme" title="Switch theme">
       <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
@@ -30,6 +30,7 @@
     <a href="/admin/rules"{{if eq $.Title "Rules"}} aria-current="page"{{end}}>Rules</a>
     <a href="/admin/categories"{{if eq $.Title "Categories"}} aria-current="page"{{end}}>Categories</a>
     <a href="/admin/access"{{if eq $.Title "Access"}} aria-current="page"{{end}}>Access</a>
+    <a href="/admin/appearance"{{if eq $.Title "Appearance"}} aria-current="page"{{end}}>Appearance</a>
     {{end}}
   </nav>
   {{end}}

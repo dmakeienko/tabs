@@ -104,7 +104,7 @@ Changes to `providers`, `rules` and `access` apply within seconds. Other setting
 
 | File | Written by | Holds |
 |---|---|---|
-| `settings.yaml` | UI | Providers, rules, label access and category icons added in the UI |
+| `settings.yaml` | UI | Providers, rules, label access, category icons and the background added in the UI |
 | `secrets.yaml` | UI | Provider secrets entered in the UI |
 | `manual.yaml` | UI or operator | Manual links, overrides of discovered links, hidden links |
 | `discovery.yml` | Discovery | Discovered links |
@@ -134,6 +134,10 @@ Admins add categories on the Categories page, each with an optional icon: an ima
 ## Favorites
 
 The star on a card adds the link to Favorites, a group that stays on top of the homepage whatever the grouping. A favorite is listed there only, not again in its category or under its labels. Each user has their own, saved on the server, so they follow the user to other browsers.
+
+## Background
+
+Admins set the background of all pages, including the sign-in page, on the Appearance page: plain, dots, grid, a blue, violet or emerald tint, or an uploaded PNG, JPEG, GIF or WebP image of up to 512 KB. The image is shown in full on the sign-in page and faded elsewhere, so that text stays readable. It can be fetched without signing in, so upload nothing internal.
 
 ## Icons
 

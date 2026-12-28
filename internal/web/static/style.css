@@ -67,6 +67,7 @@ select { appearance: none; height: var(--control-height); padding-block: 0; padd
   background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(135deg, var(--muted) 50%, transparent 50%);
   background-repeat: no-repeat; background-size: var(--spacing-xxs) var(--spacing-xxs);
   background-position: right calc(var(--spacing-sm) + var(--spacing-xxs)) center, right var(--spacing-sm) center; }
+input::file-selector-button { margin-right: var(--spacing-xs); padding: 0 var(--spacing-xs); font: inherit; color: inherit; background: var(--chip); border: 1px solid var(--line); border-radius: var(--radius-sm); cursor: pointer; }
 input[type=checkbox] { min-height: 0; accent-color: var(--action); }
 button { min-height: var(--control-height); padding: var(--spacing-xs) var(--spacing-md); font-size: var(--text-button); font-weight: var(--font-weight-button); cursor: pointer; }
 button:active { background: var(--chip); }
@@ -124,7 +125,8 @@ td.actions { white-space: nowrap; }
 .actions button { min-height: var(--control-height-sm); padding: var(--spacing-xxs) var(--spacing-sm); border-radius: var(--radius-sm); }
 .edit { max-width: 36rem; margin-top: var(--spacing-lg); }
 .edit label { display: flex; flex-direction: column; gap: var(--spacing-xxs); margin-bottom: var(--spacing-sm); font-weight: var(--font-weight-nav-link); }
-.edit label.check { flex-direction: row; gap: var(--spacing-xs); }
+.edit label.check { flex-direction: row; align-items: center; gap: var(--spacing-xs); }
+.choice { text-transform: capitalize; }
 .condition { display: flex; flex-wrap: wrap; gap: var(--spacing-xs); margin-bottom: var(--spacing-xs); }
 .condition input { flex: 1 1 10rem; }
 fieldset { margin: 0 0 var(--spacing-sm); border: 1px solid var(--line); border-radius: var(--radius-md); }
@@ -144,6 +146,32 @@ main.signin { position: relative; isolation: isolate; display: grid; place-items
 .window h1 { margin-top: var(--spacing-md); }
 .window p { margin: 0 0 var(--spacing-sm); }
 .window a.primary { align-self: stretch; justify-content: center; margin-top: var(--spacing-sm); }
+
+/* Page backgrounds, chosen on the Appearance page. The swatches there use the same rules. */
+[data-background=dots] { background-image: radial-gradient(var(--line) 10%, transparent 11%); background-size: var(--spacing-md) var(--spacing-md); }
+[data-background=grid] { background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: var(--spacing-xl) var(--spacing-xl); }
+[data-background=blue] { --tint: var(--color-brand-accent); }
+[data-background=violet] { --tint: var(--color-badge-violet); }
+[data-background=emerald] { --tint: var(--color-badge-emerald); }
+/* A color preset tints everything drawn on the page too, or the neutral borders and fills get lost or stick out. */
+:is([data-background=blue], [data-background=violet], [data-background=emerald]) {
+  --canvas: color-mix(in srgb, var(--tint) 10%, light-dark(var(--color-canvas), var(--color-surface-dark)));
+  --surface: light-dark(color-mix(in srgb, var(--tint) 4%, var(--color-canvas)), color-mix(in srgb, var(--tint) 10%, var(--color-surface-dark-elevated)));
+  --soft: color-mix(in srgb, var(--tint) 18%, light-dark(var(--color-canvas), var(--color-surface-dark-elevated)));
+  --chip: color-mix(in srgb, var(--tint) 14%, light-dark(var(--color-surface-card), var(--color-surface-dark-elevated)));
+  --line: color-mix(in srgb, var(--tint) 45%, light-dark(var(--color-surface-strong), var(--color-surface-dark-elevated)));
+  /* The neutral grey is too faint on a tint. */
+  --muted: light-dark(var(--color-body), var(--color-on-dark-soft));
+  background-color: var(--canvas);
+}
+/* On the sign-in page the background is the branding: an image is shown in full, without the blank cards over it. */
+body[data-background] main.signin, .wallpaper ~ main.signin { background: none; }
+.wallpaper:has(~ main.signin) { opacity: 1; }
+.wallpaper ~ main.signin .backdrop { display: none; }
+.swatch:not([data-background]) { background-color: light-dark(var(--color-canvas), var(--color-surface-dark)); }
+/* Faded, so that text stays readable on any image in both themes. */
+.wallpaper { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; object-fit: cover; opacity: 0.2; pointer-events: none; }
+.swatch { width: var(--control-height); height: var(--control-height-sm); border: 1px solid var(--line); border-radius: var(--radius-sm); object-fit: cover; }
 
 /* Phones: brand and account share a row, the tabs get their own. */
 @media (width < 768px) {

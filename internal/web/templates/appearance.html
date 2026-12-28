@@ -1,0 +1,20 @@
+{{define "appearance"}}{{template "head" .}}
+<h1>Appearance</h1>
+<p class="muted">The background of every page, including the sign-in page. An uploaded image can be seen without signing in.</p>
+<form class="edit" method="post" action="/admin/appearance" enctype="multipart/form-data">
+  {{with .Data.Current}}
+  <fieldset>
+    <legend>Background</legend>
+    <label class="check"><input type="radio" name="background" value=""{{if not (or .Preset .Image)}} checked{{end}}> <span class="swatch"></span> Plain</label>
+    {{range $.Data.Presets}}
+    <label class="check"><input type="radio" name="background" value="{{.}}"{{if eq . $.Data.Current.Preset}} checked{{end}}> <span class="swatch" data-background="{{.}}"></span> <span class="choice">{{.}}</span></label>
+    {{end}}
+    {{if .Image}}
+    <label class="check"><input type="radio" name="background" value="image" checked> <img class="swatch" src="{{.Image}}" alt=""> Uploaded image</label>
+    {{end}}
+  </fieldset>
+  {{end}}
+  <label>Or upload an image, up to 512 KB <input type="file" name="imageFile" accept="image/png,image/jpeg,image/gif,image/webp"></label>
+  <p><button class="primary">Save</button></p>
+</form>
+{{template "foot" .}}{{end}}
