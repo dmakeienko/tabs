@@ -199,7 +199,7 @@ Providers implement one interface: `Records(ctx) ([]Record, error)`. Logs use `s
 
 **Image:** multi-stage build to distroless static, non-root, read-only root filesystem, amd64 and arm64.
 
-**Chart:** one-replica Deployment with `Recreate` strategy, PVC for `data/`, ConfigMap for `config.yaml`, existing Secret references, optional Ingress and service account annotations.
+**Chart:** one-replica Deployment with `Recreate` strategy, PVC for `data/`, ConfigMap for `config.yaml`, existing Secret references, optional Gateway API HTTPRoute and service account annotations.
 
 **`ci.yml`** on pull requests and main:
 - `golangci-lint` (with gosec), `go test -race`, `actionlint`, `hadolint`, `helm lint` and template validation

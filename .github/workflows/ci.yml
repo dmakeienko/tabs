@@ -25,7 +25,7 @@ jobs:
           dockerfile: Dockerfile
       - uses: azure/setup-helm@2f5e7bc67f1f9972ab16657bb795f36d8f04de0e # v5.1.0
       - run: helm lint charts/tabs
-      - run: helm template tabs charts/tabs --set ingress.enabled=true --set existingSecret=tabs > /dev/null
+      - run: helm template tabs charts/tabs --set httpRoute.enabled=true --set 'httpRoute.parentRefs[0].name=gateway' --set existingSecret=tabs > /dev/null
 
   test:
     runs-on: ubuntu-latest
