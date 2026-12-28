@@ -6,6 +6,7 @@
   <input type="search" name="q" id="q" value="{{.Query}}" placeholder="Search name, host, category or label" aria-label="Search">
   <select name="group" aria-label="Group by">
     <option value="category">Group by category</option>
+    <option value="label"{{if eq .Group "label"}} selected{{end}}>Group by label</option>
     <option value="none"{{if eq .Group "none"}} selected{{end}}>No grouping</option>
   </select>
   <select name="order" aria-label="Sort order">
@@ -17,9 +18,11 @@
 <div id="links" aria-live="polite">
   {{range .Groups}}
   <section>
-    {{$category := .Name}}
-    {{with .Name}}<details class="group" data-group="{{.}}" open>
-    <summary>{{with index $.Data.Icons .}}<img class="category-icon" src="{{.}}" alt="">{{end}}<h2>{{.}}</h2></summary>{{end}}
+    {{/* Only a category heading has an icon and stands in for the badge on its cards. */}}
+    {{$byLabel := eq $.Data.Group "label"}}
+    {{$category := ""}}{{if not $byLabel}}{{$category = .Name}}{{end}}
+    {{with .Name}}<details class="group" data-group="{{if $byLabel}}label:{{end}}{{.}}" open>
+    <summary>{{with index $.Data.Icons $category}}<img class="category-icon" src="{{.}}" alt="">{{end}}<h2>{{.}}</h2></summary>{{end}}
     <ul class="cards">
       {{range .Cards}}
       <li><a class="card" href="{{.URL}}" rel="noopener noreferrer">

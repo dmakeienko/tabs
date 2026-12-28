@@ -195,8 +195,8 @@ func TestHomeGroupsByCategory(t *testing.T) {
 		admin.post("/admin/links", url.Values{"name": {name}, "url": {"https://" + name + ".example.com"},
 			"labels": {"infra, env:prod, env:test"}, "category": {category}})
 	}
-	// Grouping by label is gone, but old bookmarks and settings must still work.
-	for _, path := range []string{"/", "/?group=label", "/?group=key:env"} {
+	// An unknown grouping, as in an old bookmark, falls back to categories.
+	for _, path := range []string{"/", "/?group=key:env"} {
 		body := admin.page(path)
 		if n := strings.Count(body, `class="card"`); n != 3 {
 			t.Errorf("%s: %d cards for 3 links", path, n)
@@ -209,6 +209,34 @@ func TestHomeGroupsByCategory(t *testing.T) {
 	}
 	if body := admin.page("/?group=none"); strings.Contains(body, "<h2>") || !strings.Contains(body, "Monitoring") {
 		t.Errorf("flat list: %s", body)
+	}
+}
+
+func TestHomeGroupsByLabel(t *testing.T) {
+	a := newApp(t)
+	admin := a.signIn("sre")
+	admin.addCategories("infra")
+	for name, labels := range map[string]string{"Argo": "infra, Apps", "Grafana": "infra", "Wiki": ""} {
+		admin.post("/admin/links", url.Values{"name": {name}, "url": {"https://" + name + ".example.com"},
+			"labels": {labels}, "category": {"infra"}})
+	}
+	body := admin.page("/?group=label")
+	apps, infra, other := strings.Index(body, "<h2>Apps</h2>"),
+		strings.Index(body, "<h2>infra</h2>"), strings.Index(body, "<h2>Other</h2>")
+	if apps < 0 || infra < apps || other < infra {
+		t.Fatalf("headings at %d, %d, %d", apps, infra, other)
+	}
+	// Argo is listed under both of its labels, and cards keep their category badge.
+	for _, got := range []struct {
+		section string
+		cards   int
+	}{{body[apps:infra], 1}, {body[infra:other], 2}, {body[other:], 1}} {
+		if n := strings.Count(got.section, `class="card"`); n != got.cards {
+			t.Errorf("%d cards, want %d: %s", n, got.cards, got.section)
+		}
+	}
+	if n := strings.Count(body, `class="badge category"`); n != 4 {
+		t.Errorf("%d category badges, want 4", n)
 	}
 }
 

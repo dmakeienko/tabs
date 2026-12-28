@@ -69,7 +69,7 @@ oidc:
   groupsClaim: groups                 # default; paths such as realm_access.roles work
   endSession: false                   # also sign out of the provider
 ui:
-  defaultGroup: category              # default; or none for one flat list
+  defaultGroup: category              # default; or label, or none for one flat list
 adminGroups: [sre]
 
 # Optional. These are locked in the UI.
@@ -128,7 +128,7 @@ A **category** groups links on the homepage. A link has at most one, so it appea
 
 Admins add categories on the Categories page, each with an optional icon: an image address, or an uploaded file of up to 64 KB. The rule and link forms offer those categories. One that is in use cannot be deleted, and there is no renaming yet. A category named only in `config.yaml` or `manual.yaml` is listed too, so it can be given an icon.
 
-**Labels** control [access](#access) and are searchable. They do not group links.
+**Labels** control [access](#access) and are searchable. The homepage can also group by label: a link is then listed under each of its labels, and links without one under Other.
 
 ## Icons
 

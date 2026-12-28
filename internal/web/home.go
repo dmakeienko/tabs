@@ -16,7 +16,7 @@ import (
 
 const (
 	viewCookie = "tabs_view"
-	// uncategorized heads the links that have no category.
+	// uncategorized heads the links that have no category or no label.
 	uncategorized = "Other"
 )
 
@@ -43,8 +43,7 @@ func (s *server) home(w http.ResponseWriter, r *http.Request, u *auth.Session) {
 		saved, _ := url.ParseQuery(c.Value)
 		data.Group, data.Order = saved.Get("group"), saved.Get("order")
 	}
-	// Old cookies and config files may still ask for grouping by label.
-	if data.Group = cmp.Or(data.Group, s.config.UI.DefaultGroup); data.Group != "none" {
+	if data.Group = cmp.Or(data.Group, s.config.UI.DefaultGroup); data.Group != "none" && data.Group != "label" {
 		data.Group = "category"
 	}
 
@@ -72,13 +71,22 @@ func matches(c store.Card, query string) bool {
 	return strings.Contains(text, strings.ToLower(strings.TrimSpace(query)))
 }
 
-// groupCards lists each card once, under its category. The list stays ungrouped
-// if grouping is off or no card has a category.
+// groupCards lists each card under its category, or under each of its labels.
+// The list stays ungrouped if grouping is off or no card has a category or label.
 func groupCards(cards []store.Card, by string) []group {
 	named := map[string][]store.Card{}
 	for _, c := range cards {
-		name := cmp.Or(c.Category, uncategorized)
-		named[name] = append(named[name], c)
+		names := []string{c.Category}
+		if by == "label" {
+			names = slices.Compact(slices.Sorted(slices.Values(c.Labels)))
+		}
+		if len(names) == 0 {
+			names = []string{""}
+		}
+		for _, name := range names {
+			name = cmp.Or(name, uncategorized)
+			named[name] = append(named[name], c)
+		}
 	}
 	if by == "none" || len(named) == 0 || (len(named) == 1 && named[uncategorized] != nil) {
 		return []group{{Cards: cards}}

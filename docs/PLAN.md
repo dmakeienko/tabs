@@ -13,7 +13,7 @@ Tabs is a directory, not a security boundary. Hiding a link does not block acces
 **0.1.0**
 - Manual links, label access rules and Active Directory discovery
 - OIDC sign-in, tested and documented with Keycloak
-- Search, sorting by name, grouping by category
+- Search, sorting by name, grouping by category or label
 - Docker image, Helm chart and full GitHub workflows
 
 **Later**
@@ -162,9 +162,9 @@ rules:
 
 - **Home:** small clickable cards with name, description, host and labels.
   - Grouped by category, links sorted by name; the order can be reversed. Each link appears once. Links without a category go under "Other".
-  - A menu switches to one flat list. The choice is remembered in the browser. Admins can set it as the default in `config.yaml`.
+  - A menu switches to grouping by label, where a link appears under each of its labels and links without one go under "Other".
+  - The same menu switches to one flat list. The choice is remembered in the browser. Admins can set it as the default in `config.yaml`.
   - Categories are added on their own admin page, each with an optional icon set by address or upload.
-  - Labels control access and do not group.
   - A search box filters by name, host, category and label.
 - **Admin:** Links (with a manual, discovered, overridden or orphaned badge), Providers, Rules, Categories, Access.
 - Light and dark themes, keyboard accessible, usable on mobile.
