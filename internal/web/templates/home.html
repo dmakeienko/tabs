@@ -1,3 +1,4 @@
+{{define "star"}}<svg class="star" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/></svg>{{end}}
 {{define "home"}}{{template "head" .}}
 <h1 class="sr-only">Links</h1>
 {{with .Data}}
@@ -20,9 +21,10 @@
   <section>
     {{/* Only a category heading has an icon and stands in for the badge on its cards. */}}
     {{$byLabel := eq $.Data.Group "label"}}
-    {{$category := ""}}{{if not $byLabel}}{{$category = .Name}}{{end}}
-    {{with .Name}}<details class="group" data-group="{{if $byLabel}}label:{{end}}{{.}}" open>
-    <summary>{{with index $.Data.Icons $category}}<img class="category-icon" src="{{.}}" alt="">{{end}}<h2>{{.}}</h2></summary>{{end}}
+    {{$favorites := .Favorites}}
+    {{$category := ""}}{{if not (or $byLabel $favorites)}}{{$category = .Name}}{{end}}
+    {{with .Name}}<details class="group" data-group="{{if $favorites}}favorites:{{else if $byLabel}}label:{{end}}{{.}}" open>
+    <summary>{{if $favorites}}{{template "star"}}{{else}}{{with index $.Data.Icons $category}}<img class="category-icon" src="{{.}}" alt="">{{end}}{{end}}<h2>{{.}}</h2></summary>{{end}}
     <ul class="cards">
       {{range .Cards}}
       <li><a class="card" href="{{.URL}}" rel="noopener noreferrer">
@@ -36,7 +38,14 @@
           {{if not $category}}{{with .Category}}<span class="badge category">{{with index $.Data.Icons .}}<img class="category-icon" src="{{.}}" alt="">{{end}}{{.}}</span>{{end}}{{end}}
           {{range .Labels}}<span class="label">{{.}}</span>{{end}}
         </span>{{end}}
-      </a></li>
+      </a>
+      {{$starred := index $.Data.Starred .ID}}
+      <form method="post" action="/favorites" hx-post="/favorites" hx-target="#links" hx-select="#links" hx-swap="outerHTML">
+        <input type="hidden" name="id" value="{{.ID}}">
+        <input type="hidden" name="on" value="{{not $starred}}">
+        <input type="hidden" name="q" value="{{$.Data.Query}}">
+        <button class="favorite"{{if or $favorites (not $byLabel)}} id="favorite-{{.ID}}"{{end}} aria-label="Favorite {{.Name}}" aria-pressed="{{$starred}}" title="{{if $starred}}Remove from favorites{{else}}Add to favorites{{end}}">{{template "star"}}</button>
+      </form></li>
       {{else}}
       <li class="muted">No links to show.</li>
       {{end}}

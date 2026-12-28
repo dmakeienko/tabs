@@ -5,6 +5,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"maps"
 	"net/url"
 	"slices"
 	"strings"
@@ -53,6 +54,12 @@ type Manual struct {
 	Overrides []Override `yaml:"overrides"`
 }
 
+// Favorites maps a user to the IDs of the links they starred.
+type Favorites struct {
+	Version int                 `yaml:"version"`
+	Users   map[string][]string `yaml:"users"`
+}
+
 type Discovery struct {
 	Version   int               `yaml:"version"`
 	Providers map[string][]Link `yaml:"providers"`
@@ -64,6 +71,7 @@ type Data struct {
 	Secrets   Secrets
 	Manual    Manual
 	Discovery Discovery
+	Favorites Favorites
 }
 
 // Card is a link with where it came from.
@@ -198,6 +206,25 @@ func (d Data) Home() []Card {
 		home = append(home, c)
 	}
 	return home
+}
+
+// SetFavorite stars or unstars a link for a user. It replaces the map and the
+// slice instead of changing them, so earlier snapshots stay as they were.
+func (d *Data) SetFavorite(user, id string, on bool) {
+	ids := slices.DeleteFunc(slices.Clone(d.Favorites.Users[user]), func(v string) bool { return v == id })
+	if on {
+		ids = append(ids, id)
+	}
+	users := maps.Clone(d.Favorites.Users)
+	if users == nil {
+		users = map[string][]string{}
+	}
+	if len(ids) == 0 {
+		delete(users, user)
+	} else {
+		users[user] = ids
+	}
+	d.Favorites.Users = users
 }
 
 // Union returns the labels of a and b without duplicates, in a new slice.

@@ -21,7 +21,7 @@ Tabs is a directory, not a security boundary. Hiding a link does not block acces
 - Cloudflare, Route 53 and OpenStack discovery
 - Tested and documented Entra ID support
 
-**Not planned yet:** multiple replicas, team-level admins, a public API, link health checks, an audit page, per-user favorites, writing to DNS.
+**Not planned yet:** multiple replicas, team-level admins, a public API, link health checks, an audit page, writing to DNS.
 
 ## Architecture
 
@@ -34,6 +34,7 @@ A Go backend with server-rendered templates and htmx, shipped as one binary. One
 | `data/secrets.yaml` | UI | Provider secrets entered in the UI, **in plaintext in 0.1.0** |
 | `data/manual.yaml` | UI or operator | Manual links, overrides of discovered links, hidden links |
 | `data/discovery.yml` | Discovery only | Discovered links |
+| `data/favorites.yaml` | UI | Each user's favorite links |
 
 - Every file has a `version: 1` field. Upgrades within a major version keep reading older files. Before 1.0, a minor release may break formats, with migration notes.
 - Items from `config.yaml` are locked in the UI. An id defined in both `config.yaml` and `settings.yaml` is a validation error.

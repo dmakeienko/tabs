@@ -108,6 +108,7 @@ Changes to `providers`, `rules` and `access` apply within seconds. Other setting
 | `secrets.yaml` | UI | Provider secrets entered in the UI |
 | `manual.yaml` | UI or operator | Manual links, overrides of discovered links, hidden links |
 | `discovery.yml` | Discovery | Discovered links |
+| `favorites.yaml` | UI | Each user's favorite links, by the OIDC subject |
 
 Each file starts with `version: 1`. Hand edits are picked up within seconds; UI writes do not keep comments. An invalid file keeps the last good state and shows the error to admins, and Tabs refuses to start with one.
 
@@ -129,6 +130,10 @@ A **category** groups links on the homepage. A link has at most one, so it appea
 Admins add categories on the Categories page, each with an optional icon: an image address, or an uploaded file of up to 64 KB. The rule and link forms offer those categories. One that is in use cannot be deleted, and there is no renaming yet. A category named only in `config.yaml` or `manual.yaml` is listed too, so it can be given an icon.
 
 **Labels** control [access](#access) and are searchable. The homepage can also group by label: a link is then listed under each of its labels, and links without one under Other.
+
+## Favorites
+
+The star on a card adds the link to Favorites, a group that stays on top of the homepage whatever the grouping. A favorite is listed there only, not again in its category or under its labels. Each user has their own, saved on the server, so they follow the user to other browsers.
 
 ## Icons
 

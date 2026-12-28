@@ -82,6 +82,16 @@ a.primary:active { background: light-dark(var(--color-primary-active), var(--col
 .card:hover { border-color: var(--text); }
 .card:active { background: var(--chip); }
 .title { display: flex; gap: var(--spacing-xs); align-items: center; }
+/* The star sits on the card, outside its link, so the title leaves room for it. */
+.cards li { position: relative; }
+.card .title { padding-right: var(--control-height-sm); }
+.cards form { position: absolute; top: var(--spacing-md); right: var(--spacing-sm); }
+.favorite { display: grid; place-items: center; width: var(--control-height-sm); min-height: var(--control-height-sm); padding: 0; background: none; border-color: transparent; border-radius: var(--radius-full); color: var(--muted); }
+.favorite:hover { color: var(--text); border-color: var(--line); }
+.star { flex: none; width: var(--spacing-md); height: var(--spacing-md); fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.favorite[aria-pressed=true] { color: var(--text); }
+.favorite[aria-pressed=true] .star, summary .star { fill: currentColor; }
+.group summary .star { width: var(--spacing-lg); height: var(--spacing-lg); }
 .icon { position: relative; display: grid; flex: none; place-items: center; width: var(--control-height-sm); height: var(--control-height-sm); overflow: hidden; background: var(--chip); border-radius: var(--radius-md); color: var(--muted); font-weight: var(--font-weight-title-sm); }
 .icon img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 /* Only a loaded icon covers what is under it, so a slow one leaves the fallback in view. */

@@ -212,6 +212,48 @@ func TestHomeGroupsByCategory(t *testing.T) {
 	}
 }
 
+func TestFavorites(t *testing.T) {
+	a := newApp(t)
+	admin, user := a.signIn("sre"), a.signIn("developers")
+	admin.addCategories("Monitoring")
+	admin.post("/admin/links", url.Values{"name": {"Grafana"}, "url": {"https://grafana.example.com"}, "category": {"Monitoring"}})
+	admin.post("/admin/links", url.Values{"name": {"Wiki"}, "url": {"https://wiki.example.com"}})
+	admin.post("/admin/links", url.Values{"name": {"Vault"}, "url": {"https://vault.example.com"}, "labels": {"env:prod"}})
+	admin.post("/admin/access", url.Values{"label": {"env:prod"}, "groups": {"sre"}})
+	links := a.store.Snapshot().Manual.Links
+	wiki, vault := links[1].ID, links[2].ID
+
+	if strings.Contains(user.page("/"), "<h2>Favorites</h2>") {
+		t.Error("Favorites heading without a favorite")
+	}
+	w := user.post("/favorites", url.Values{"id": {wiki}, "on": {"true"}, "q": {"a b"}})
+	if got := w.Header().Get("Location"); got != "/?q=a+b" {
+		t.Errorf("redirect to %q", got)
+	}
+	for _, path := range []string{"/", "/?group=label", "/?group=none", "/?order=desc"} {
+		body := user.page(path)
+		favorites, other := strings.Index(body, "<h2>Favorites</h2>"), strings.Index(body, "grafana.example.com")
+		if favorites < 0 || other < favorites || strings.Index(body, "wiki.example.com") > other {
+			t.Errorf("%s: favorite is not on top", path)
+		}
+		if n := strings.Count(body, `class="card"`); n != 2 {
+			t.Errorf("%s: %d cards for 2 links", path, n)
+		}
+	}
+
+	// A link the user cannot see cannot be starred.
+	user.post("/favorites", url.Values{"id": {vault}, "on": {"true"}})
+	users := a.store.Snapshot().Favorites.Users
+	if got := users["1"]; len(got) != 1 || got[0] != wiki {
+		t.Errorf("favorites = %v", users)
+	}
+
+	user.post("/favorites", url.Values{"id": {wiki}, "on": {"false"}})
+	if strings.Contains(user.page("/"), "<h2>Favorites</h2>") || len(a.store.Snapshot().Favorites.Users) != 0 {
+		t.Error("favorite was not removed")
+	}
+}
+
 func TestHomeGroupsByLabel(t *testing.T) {
 	a := newApp(t)
 	admin := a.signIn("sre")

@@ -21,6 +21,7 @@ const (
 	secretsFile   = "secrets.yaml"
 	manualFile    = "manual.yaml"
 	discoveryFile = "discovery.yml"
+	favoritesFile = "favorites.yaml"
 )
 
 type Store struct {
@@ -114,6 +115,7 @@ func (s *Store) read() (Data, error) {
 		Secrets:   Secrets{Version: config.Version},
 		Manual:    Manual{Version: config.Version},
 		Discovery: Discovery{Version: config.Version},
+		Favorites: Favorites{Version: config.Version},
 	}
 	for name, v := range d.files() {
 		content, err := os.ReadFile(filepath.Join(s.dir, name)) //nolint:gosec // fixed names in the data directory
@@ -157,6 +159,7 @@ func (d *Data) files() map[string]any {
 		secretsFile:   &d.Secrets,
 		manualFile:    &d.Manual,
 		discoveryFile: &d.Discovery,
+		favoritesFile: &d.Favorites,
 	}
 }
 

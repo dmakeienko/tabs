@@ -28,6 +28,7 @@ const (
 )
 
 type Session struct {
+	ID     string // the subject, which stays the same when the email changes
 	User   string
 	Groups []string
 	Admin  bool
@@ -143,6 +144,7 @@ func (a *Auth) Callback(w http.ResponseWriter, r *http.Request) {
 	email, _ := claims["email"].(string)
 	username, _ := claims["preferred_username"].(string)
 	s := &Session{
+		ID:      idToken.Subject,
 		User:    cmp.Or(email, username, idToken.Subject),
 		Groups:  groups(claims, a.cfg.OIDC.GroupsClaim),
 		idToken: raw,

@@ -2,7 +2,9 @@ package web
 
 import (
 	"cmp"
+	"errors"
 	"html/template"
+	"log/slog"
 	"maps"
 	"net/http"
 	"net/url"
@@ -21,14 +23,16 @@ const (
 )
 
 type group struct {
-	Name  string
-	Cards []store.Card
+	Name      string
+	Favorites bool
+	Cards     []store.Card
 }
 
 type homeData struct {
 	Query, Group, Order string
 	Groups              []group
 	Icons               map[string]template.URL
+	Starred             map[string]bool
 }
 
 func (s *server) home(w http.ResponseWriter, r *http.Request, u *auth.Session) {
@@ -62,8 +66,68 @@ func (s *server) home(w http.ResponseWriter, r *http.Request, u *auth.Session) {
 		}
 		return n
 	})
-	data.Groups = groupCards(cards, data.Group)
+	data.Starred = map[string]bool{}
+	for _, id := range d.Favorites.Users[u.ID] {
+		data.Starred[id] = true
+	}
+	data.Groups = arrange(cards, data.Starred, data.Group)
 	s.render(w, "home", view{Title: "Home", User: u, Data: data})
+}
+
+// favorite stars or unstars a link for the signed-in user.
+func (s *server) favorite(w http.ResponseWriter, r *http.Request, u *auth.Session) {
+	id, on := r.PostFormValue("id"), r.PostFormValue("on") == "true"
+	err := s.store.Update(func(d *store.Data) error {
+		// Only a link the user can see can be starred. Unstarring always works.
+		if on && !slices.ContainsFunc(d.Home(), func(c store.Card) bool {
+			return c.ID == id && access.Allowed(d.Access(), c.Labels, u.Groups)
+		}) {
+			return errors.New("this link no longer exists")
+		}
+		d.SetFavorite(u.ID, id, on)
+		return nil
+	})
+	if err != nil {
+		slog.Warn("saving a favorite failed", "user", u.User, "error", err)
+		notice := "The favorite could not be saved."
+		u.Flash.Store(&notice)
+		// htmx swaps only the links, so load the whole page to show the notice.
+		if r.Header.Get("HX-Request") != "" {
+			w.Header().Set("HX-Redirect", "/")
+			return
+		}
+	}
+	target := "/"
+	if q := r.PostFormValue("q"); q != "" {
+		target += "?" + url.Values{"q": {q}}.Encode()
+	}
+	http.Redirect(w, r, target, http.StatusSeeOther)
+}
+
+// arrange puts the starred cards in their own group on top, whatever the
+// grouping, and groups the others as usual.
+func arrange(cards []store.Card, starred map[string]bool, by string) []group {
+	var favorites, others []store.Card
+	for _, c := range cards {
+		if starred[c.ID] {
+			favorites = append(favorites, c)
+		} else {
+			others = append(others, c)
+		}
+	}
+	if len(favorites) == 0 {
+		return groupCards(cards, by)
+	}
+	groups := []group{{Name: "Favorites", Favorites: true, Cards: favorites}}
+	if len(others) == 0 {
+		return groups
+	}
+	rest := groupCards(others, by)
+	// Without a heading the other cards would look like favorites.
+	if rest[0].Name == "" {
+		rest[0].Name = uncategorized
+	}
+	return append(groups, rest...)
 }
 
 func matches(c store.Card, query string) bool {

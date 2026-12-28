@@ -83,6 +83,7 @@ func New(cfg *config.Config, st *store.Store, engine *discovery.Engine, a *auth.
 		s.render(w, "signedout", view{Title: "Signed out"})
 	})
 	mux.HandleFunc("GET /{$}", a.Require(s.home))
+	mux.HandleFunc("POST /favorites", a.Require(s.favorite))
 	mux.HandleFunc("GET /account", a.Require(s.account))
 	mux.HandleFunc("GET /favicons/{id}", a.RequireAsset(s.favicon))
 	mux.HandleFunc("GET /category-icons", a.RequireAsset(s.categoryIcon))
