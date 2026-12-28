@@ -22,6 +22,8 @@ type ruleForm struct {
 	ID, Provider, Labels, Scheme, Port, Path string
 	Category                                 string
 	Conditions                               []config.Condition
+	// Open shows the page with the form in place of the list.
+	Open bool
 }
 
 type ruleRow struct {
@@ -35,11 +37,11 @@ type preview struct {
 }
 
 func (s *server) rules(w http.ResponseWriter, r *http.Request, u *auth.Session) {
-	var form ruleForm
+	form := ruleForm{Open: r.URL.Query().Has("add")}
 	if id := r.URL.Query().Get("edit"); id != "" {
 		for _, rule := range s.store.Snapshot().Settings.Rules {
 			if rule.ID == id {
-				form = ruleForm{ID: rule.ID, Provider: rule.Provider, Labels: strings.Join(rule.Labels, ", "),
+				form = ruleForm{Open: true, ID: rule.ID, Provider: rule.Provider, Labels: strings.Join(rule.Labels, ", "),
 					Scheme: rule.Scheme, Path: rule.Path, Category: rule.Category, Conditions: rule.Match}
 				if rule.Port != 0 {
 					form.Port = strconv.Itoa(rule.Port)
@@ -76,6 +78,7 @@ func unrestricted(d store.Data, r config.Rule) bool {
 // saveRule saves the rule, or previews what it matches.
 func (s *server) saveRule(w http.ResponseWriter, r *http.Request, u *auth.Session) {
 	form := ruleForm{
+		Open:     true,
 		ID:       r.PostFormValue("id"),
 		Provider: r.PostFormValue("provider"),
 		Labels:   r.PostFormValue("labels"),
