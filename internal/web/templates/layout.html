@@ -23,6 +23,7 @@
   <a class="brand" href="/"><img src="/static/logo.svg" alt="" width="32" height="32">Tabs</a>
   {{with .User}}
   <nav aria-label="Main">
+    <a href="/account"{{if eq $.Title "My Account"}} aria-current="page"{{end}}>My Account</a>
     {{if .Admin}}
     <a href="/admin/links"{{if eq $.Title "Links"}} aria-current="page"{{end}}>Links</a>
     <a href="/admin/providers"{{if eq $.Title "Providers"}} aria-current="page"{{end}}>Providers</a>
@@ -30,7 +31,6 @@
     <a href="/admin/categories"{{if eq $.Title "Categories"}} aria-current="page"{{end}}>Categories</a>
     <a href="/admin/access"{{if eq $.Title "Access"}} aria-current="page"{{end}}>Access</a>
     {{end}}
-    <a href="/account"{{if eq $.Title "My Account"}} aria-current="page"{{end}}>My Account</a>
   </nav>
   {{end}}
   <div class="account">
