@@ -388,3 +388,25 @@ func TestCategories(t *testing.T) {
 		t.Errorf("categories: %v", names)
 	}
 }
+
+func TestAccountListsOwnGroups(t *testing.T) {
+	a := newApp(t)
+	user := a.signIn("qa", "developers")
+	body := user.page("/account")
+	first, second := strings.Index(body, "<td>developers</td>"), strings.Index(body, "<td>qa</td>")
+	if first < 0 || second < first {
+		t.Errorf("groups missing or unsorted: %s", body)
+	}
+	if !strings.Contains(body, `href="/account" aria-current="page"`) || strings.Contains(body, `href="/admin/`) {
+		t.Error("a user's navigation must have My Account and no admin tabs")
+	}
+	if body := a.signIn("sre").page("/account"); !strings.Contains(body, "<td>sre</td>") || !strings.Contains(body, `href="/admin/links"`) {
+		t.Errorf("admin account page: %s", body)
+	}
+	if body := a.signIn().page("/account"); !strings.Contains(body, "You are not in any groups.") {
+		t.Errorf("no groups: %s", body)
+	}
+	if w := (&client{app: a}).do(http.MethodGet, "/account", nil); w.Header().Get("Location") != "/login" {
+		t.Errorf("anonymous: %d", w.Code)
+	}
+}

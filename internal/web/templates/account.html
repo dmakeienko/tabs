@@ -1,0 +1,16 @@
+{{define "account"}}{{template "head" .}}
+<h1>My Account</h1>
+<p class="muted">Signed in as {{.User.User}}.</p>
+<div class="scroll">
+<table>
+  <thead><tr><th>Group</th></tr></thead>
+  <tbody>
+  {{range .Data}}
+  <tr><td>{{.}}</td></tr>
+  {{else}}
+  <tr><td class="muted">You are not in any groups.</td></tr>
+  {{end}}
+  </tbody>
+</table>
+</div>
+{{template "foot" .}}{{end}}
