@@ -18,7 +18,11 @@ import (
 // providerForm has no password: secrets are never sent to the browser.
 type providerForm struct {
 	Edit, ID, Address, BindDN, CACert, Zones, Interval string
+	// Add is "choose" on the page that picks a type, then the type being added. Empty shows the list.
+	Add string
 }
+
+const typeActiveDirectory = "activedirectory"
 
 type providerRow struct {
 	config.Provider
@@ -36,6 +40,9 @@ type runResult struct {
 
 func (s *server) providers(w http.ResponseWriter, r *http.Request, u *auth.Session) {
 	var form providerForm
+	if add := r.URL.Query().Get("add"); add == "choose" || add == typeActiveDirectory {
+		form.Add = add
+	}
 	if id := r.URL.Query().Get("edit"); id != "" {
 		for _, p := range s.store.Snapshot().Settings.Providers {
 			if p.ID == id {
@@ -77,10 +84,12 @@ func (s *server) saveProvider(w http.ResponseWriter, r *http.Request, u *auth.Se
 	}
 	if form.Edit != "" {
 		form.ID = form.Edit
+	} else {
+		form.Add = typeActiveDirectory
 	}
 	password := r.PostFormValue("password")
 	err := func() error {
-		p := config.Provider{ID: form.ID, Type: "activedirectory", Address: form.Address, BindDN: form.BindDN,
+		p := config.Provider{ID: form.ID, Type: typeActiveDirectory, Address: form.Address, BindDN: form.BindDN,
 			CACert: form.CACert, Zones: splitList(form.Zones)}
 		if form.Interval != "" {
 			var err error

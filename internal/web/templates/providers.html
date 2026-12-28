@@ -1,6 +1,9 @@
 {{define "providers"}}{{template "head" .}}
-{{if not .Data.Form.Edit}}
-<h1>Providers</h1>
+{{if not (or .Data.Form.Edit .Data.Form.Add)}}
+<div class="heading">
+  <h1>Providers</h1>
+  <a class="primary" href="/admin/providers?add=choose">Add Provider</a>
+</div>
 {{with .Data.Run}}
 <div class="notice">
   {{if .Report.Paused}}
@@ -52,13 +55,22 @@
 </div>
 {{end}}
 {{with .Data.Form}}
+{{if eq .Add "choose"}}
+<p><a href="/admin/providers">← All providers</a></p>
+<h1>Choose a provider</h1>
+<ul class="cards">
+  <li><a class="card" href="/admin/providers?add=activedirectory"><strong>Active Directory</strong><span class="muted">Discover links from the DNS records of your zones.</span></a></li>
+</ul>
+{{else if or .Edit .Add}}
 {{if .Edit}}
 <p><a href="/admin/providers">← All providers</a></p>
 <h1>You’re editing the “{{.Edit}}” connection</h1>
 <p class="muted">Nothing changes until you save.</p>
+{{else}}
+<p><a href="/admin/providers?add=choose">← Choose another provider</a></p>
+<h1>Add Active Directory provider</h1>
 {{end}}
 <form class="edit" method="post" action="/admin/providers">
-  {{if not .Edit}}<h2>Add Active Directory provider</h2>{{end}}
   <input type="hidden" name="edit" value="{{.Edit}}">
   <label>ID <input name="id" value="{{.ID}}" pattern="[a-z0-9][a-z0-9\-]*" required{{if .Edit}} readonly{{end}}></label>
   <label>Address <input name="address" value="{{.Address}}" placeholder="ldaps://dc1.corp.example.com" required></label>
@@ -70,7 +82,8 @@
   <label>Zones, comma separated <input name="zones" value="{{.Zones}}" placeholder="corp.example.com" required></label>
   <label>Interval <input name="interval" value="{{.Interval}}" placeholder="15m"></label>
   <label>CA certificate (PEM, optional) <textarea name="caCert" rows="6">{{.CACert}}</textarea></label>
-  <p><button class="primary">{{if .Edit}}Save changes{{else}}Save{{end}}</button> {{if .Edit}}<a href="/admin/providers">Cancel</a>{{end}}</p>
+  <p><button class="primary">{{if .Edit}}Save changes{{else}}Save{{end}}</button> <a href="/admin/providers">Cancel</a></p>
 </form>
+{{end}}
 {{end}}
 {{template "foot" .}}{{end}}

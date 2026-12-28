@@ -76,6 +76,10 @@ button.primary:active { background: light-dark(var(--color-primary-active), var(
 a.primary { display: inline-flex; align-items: center; min-height: var(--control-height); padding: 0 var(--spacing-md); background: var(--action); border-radius: var(--radius-md); color: var(--on-action); font-size: var(--text-button); font-weight: var(--font-weight-button); text-decoration: none; }
 a.primary:active { background: light-dark(var(--color-primary-active), var(--color-primary-disabled)); }
 
+/* A page title with its main action. */
+.heading { display: flex; flex-wrap: wrap; gap: var(--spacing-md); align-items: center; justify-content: space-between; margin: var(--spacing-lg) 0 var(--spacing-sm); }
+.heading h1 { margin: 0; }
+
 .filters { display: flex; flex-wrap: wrap; gap: var(--spacing-xs); margin: var(--spacing-xs) 0 var(--spacing-lg); }
 .filters input { flex: 1 1 16rem; height: var(--control-height); font-size: var(--text-body-md); }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr)); gap: var(--spacing-sm); margin: 0; padding: 0; list-style: none; }

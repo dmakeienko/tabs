@@ -313,6 +313,26 @@ func TestDiscoveredLinkOverrideHideReset(t *testing.T) {
 	}
 }
 
+func TestAddProvider(t *testing.T) {
+	admin := newApp(t).signIn("sre")
+	const field = `name="bindDN"`
+	list := admin.do(http.MethodGet, "/admin/providers", nil).Body.String()
+	if !strings.Contains(list, "Add Provider") || strings.Contains(list, field) {
+		t.Error("the list must offer the button and no form")
+	}
+	choose := admin.do(http.MethodGet, "/admin/providers?add=choose", nil).Body.String()
+	if !strings.Contains(choose, "?add=activedirectory") || strings.Contains(choose, field) {
+		t.Error("the button must open the choice of providers")
+	}
+	if body := admin.do(http.MethodGet, "/admin/providers?add=activedirectory", nil).Body.String(); !strings.Contains(body, field) {
+		t.Error("choosing a type must show its form")
+	}
+	w := admin.do(http.MethodPost, "/admin/providers", url.Values{"id": {"ad"}})
+	if w.Code != http.StatusUnprocessableEntity || !strings.Contains(w.Body.String(), field) {
+		t.Errorf("a failed save must keep the form, got %d", w.Code)
+	}
+}
+
 func TestProviderSecrets(t *testing.T) {
 	var logs bytes.Buffer
 	old := slog.Default()
